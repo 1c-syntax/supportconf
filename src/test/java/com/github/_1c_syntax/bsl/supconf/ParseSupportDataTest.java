@@ -199,6 +199,26 @@ class ParseSupportDataTest {
   }
 
   @Test
+  void readDistrAnyModChangesAllowed() {
+    var path = Path.of("src/test/resources/conf_dist/any_mod/Configuration.distr");
+    var result = ParseSupportData.readNoCache(path);
+
+    assertThat(result.getSupportVariants()).hasSize(7936);
+    var variant = result.get("1d6b8425-360c-4ab1-9bab-cc9a3b590bb2");
+    assertThat(variant).isEqualTo(SupportVariant.EDITABLE_SUPPORT_ENABLED);
+  }
+
+  @Test
+  void readDistrAnyModCancelled() {
+    var path = Path.of("src/test/resources/conf_dist/any_mod/Configuration.distr");
+    var result = ParseSupportData.readNoCache(path);
+
+    assertThat(result.getSupportVariants()).hasSize(7936);
+    var variant = result.get("a2782760-dd4c-44d2-a785-814d6f610455");
+    assertThat(variant).isEqualTo(SupportVariant.NOT_SUPPORTED);
+  }
+
+  @Test
   void readDistrVsBin() {
     var binPath = Path.of("src/test/resources/conf_dist/full/ParentConfigurations.bin");
     var distrPath = Path.of("src/test/resources/conf_dist/generated/Configuration.distr");
