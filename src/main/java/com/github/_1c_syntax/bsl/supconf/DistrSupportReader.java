@@ -163,9 +163,14 @@ public class DistrSupportReader {
     private SupportVariant computeVariant() {
       if ("Self".equalsIgnoreCase(storeMode)) {
         return SupportVariant.NOT_EDITABLE;
-      } else if ("ChangesAllowed".equalsIgnoreCase(userMode)) {
+      }
+      if ("ChangesAllowed".equalsIgnoreCase(userMode)) {
         return SupportVariant.EDITABLE_SUPPORT_ENABLED;
-      } else if ("Cancelled".equalsIgnoreCase(userMode)) {
+      }
+      if ("Cancelled".equalsIgnoreCase(userMode)) {
+        return SupportVariant.NOT_SUPPORTED;
+      }
+      if (!used) {
         return SupportVariant.NOT_SUPPORTED;
       }
       return SupportVariant.NOT_EDITABLE;
