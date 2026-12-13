@@ -101,11 +101,13 @@ public class DistrSupportReader {
     private final Map<String, SupportVariant> supportVariants = new HashMap<>();
     private final Map<String, Map<SupportConfiguration, SupportVariant>> fullVariants = new HashMap<>();
 
+    private String storeMode = "";
     private String configName = "";
     private String configProvider = "";
     private String configVersion = "";
 
     private String userId = "";
+    private String userMode = "";
     private boolean used;
     private boolean inItems;
     private boolean inParentConfigurationInfos;
@@ -114,6 +116,7 @@ public class DistrSupportReader {
     public void startElement(String uri, String localName, String qName, Attributes attributes) {
       if ("parentConfigurationInfos".equals(localName)) {
         inParentConfigurationInfos = true;
+        storeMode = attributes.getValue("storeMode");
         configName = attributes.getValue("configName");
         configProvider = attributes.getValue("providerName");
         configVersion = attributes.getValue("configRelease");
@@ -122,6 +125,7 @@ public class DistrSupportReader {
       if (inParentConfigurationInfos && "items".equals(localName)) {
         inItems = true;
         userId = attributes.getValue("userId");
+        userMode = attributes.getValue("userMode");
         var usedAttr = attributes.getValue("used");
         used = "true".equalsIgnoreCase(usedAttr);
       }
@@ -157,7 +161,11 @@ public class DistrSupportReader {
     }
 
     private SupportVariant computeVariant() {
-      if (!used) {
+      if ("Self".equalsIgnoreCase(storeMode)) {
+        return SupportVariant.NOT_EDITABLE;
+      } else if ("ChangesAllowed".equalsIgnoreCase(userMode)) {
+        return SupportVariant.EDITABLE_SUPPORT_ENABLED;
+      } else if ("Cancelled".equalsIgnoreCase(userMode)) {
         return SupportVariant.NOT_SUPPORTED;
       }
       return SupportVariant.NOT_EDITABLE;
